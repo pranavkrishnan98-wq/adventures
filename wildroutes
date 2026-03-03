@@ -1,1 +1,1458 @@
-http://localhost:3000/wildroutes.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WildRoutes — Real Experiences, Real People</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --forest:#1a3a2a; --moss:#2d6a4f; --sage:#52b788;
+      --sand:#f4e4c1; --ember:#d4541a; --dusk:#1c1c1e;
+      --light:#f8f6f2; --mid:#6b6b6b; --electric:#3b82f6;
+      --gold:#f59e0b; --plum:#6d28d9;
+    }
+    body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:var(--light);color:var(--dusk)}
+    .hidden{display:none!important}
+
+    /* ── NAV ── */
+    nav{
+      position:fixed;top:0;left:0;right:0;z-index:100;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 48px;height:64px;
+      background:rgba(26,58,42,0.97);backdrop-filter:blur(8px);
+    }
+    .nav-logo{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:900;color:var(--sand);letter-spacing:-0.5px;cursor:pointer}
+    .nav-logo span{color:var(--sage)}
+    .nav-tabs{display:flex;gap:4px}
+    .tab-btn{
+      background:none;border:none;color:rgba(244,228,193,0.6);
+      font-size:14px;font-weight:600;padding:8px 18px;border-radius:8px;
+      cursor:pointer;transition:all .2s;
+    }
+    .tab-btn:hover{color:var(--sand);background:rgba(255,255,255,0.08)}
+    .tab-btn.active{color:var(--sage);background:rgba(82,183,136,0.15)}
+    .nav-cta{display:flex;gap:10px;align-items:center}
+    .btn-ghost{background:none;border:1.5px solid rgba(244,228,193,0.35);color:var(--sand);padding:7px 16px;border-radius:8px;font-size:13px;cursor:pointer;transition:all .2s}
+    .btn-ghost:hover{border-color:var(--sand)}
+    .btn-primary{background:var(--ember);border:none;color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+    .btn-primary:hover{background:#bf4815;transform:translateY(-1px)}
+
+    /* ── COMMON ── */
+    section{padding:72px 48px}
+    .section-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:var(--moss);margin-bottom:8px}
+    .section-title{font-size:clamp(26px,3.5vw,40px);font-weight:900;letter-spacing:-1px;line-height:1.1}
+    .section-sub{font-size:15px;color:var(--mid);margin-top:10px;max-width:540px;line-height:1.65}
+    .flex-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:36px}
+    .view-all{font-size:13px;font-weight:700;color:var(--moss);text-decoration:none;white-space:nowrap}
+    .view-all:hover{text-decoration:underline}
+    .pill-label{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;padding:4px 10px;border-radius:20px}
+
+    /* ── HERO (Explore) ── */
+    .hero{
+      height:100vh;
+      background:linear-gradient(to bottom,rgba(0,0,0,0.52) 0%,rgba(0,0,0,0.2) 50%,rgba(26,58,42,0.88) 100%),
+      url('https://images.unsplash.com/photo-1472396961693-142e6e269027?w=1800&q=80') center/cover no-repeat;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      text-align:center;padding:0 24px;
+    }
+    .hero-eyebrow{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--sage);margin-bottom:16px}
+    .hero h1{font-size:clamp(38px,5.5vw,76px);font-weight:900;color:#fff;line-height:1.05;letter-spacing:-2px;margin-bottom:18px}
+    .hero h1 em{color:var(--sage);font-style:normal}
+    .hero p{font-size:17px;color:rgba(255,255,255,0.75);max-width:520px;line-height:1.65;margin-bottom:36px}
+
+    /* ── SEARCH BAR ── */
+    .search-bar{
+      display:flex;align-items:center;background:#fff;border-radius:16px;
+      padding:6px 6px 6px 24px;gap:8px;width:100%;max-width:720px;
+      box-shadow:0 20px 60px rgba(0,0,0,0.3);
+    }
+    .search-divider{width:1px;height:28px;background:#e0dbd3;flex-shrink:0}
+    .search-field{display:flex;flex-direction:column;flex:1}
+    .search-field label{font-size:10px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:1px}
+    .search-field select,.search-field input{border:none;outline:none;background:transparent;font-size:14px;font-weight:500;color:var(--dusk);cursor:pointer}
+    .search-btn{background:var(--ember);border:none;color:#fff;border-radius:12px;width:52px;height:52px;font-size:20px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+    .search-btn:hover{background:#bf4815;transform:scale(1.05)}
+
+    /* ── STATS STRIP ── */
+    .stats-strip{background:var(--forest);color:var(--sand);display:flex;justify-content:center;gap:56px;padding:24px 48px;flex-wrap:wrap}
+    .stat{text-align:center}
+    .stat-num{font-size:26px;font-weight:900}
+    .stat-num span{color:var(--sage)}
+    .stat-label{font-size:11px;opacity:.6;margin-top:2px;letter-spacing:1px;text-transform:uppercase}
+
+    /* ── DATA SOURCE STRIP ── */
+    .data-strip{
+      background:#fff;border-bottom:1px solid #eee;border-top:1px solid #eee;
+      padding:12px 48px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    }
+    .data-strip-label{font-size:11px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:2px;flex-shrink:0}
+    .data-source-badge{
+      display:flex;align-items:center;gap:6px;
+      background:var(--light);border:1px solid #e0dbd3;border-radius:20px;
+      padding:4px 12px;font-size:11px;font-weight:600;color:var(--mid);cursor:default;
+    }
+    .data-source-badge .dot{width:6px;height:6px;border-radius:50%;background:#22c55e;flex-shrink:0}
+    .data-source-badge .dot.pending{background:#f59e0b}
+    .data-refresh-btn{
+      margin-left:auto;font-size:11px;font-weight:700;color:var(--moss);
+      background:none;border:1.5px solid var(--sage);border-radius:20px;
+      padding:4px 14px;cursor:pointer;transition:all .2s;
+    }
+    .data-refresh-btn:hover{background:rgba(82,183,136,0.1)}
+
+    /* ── CATEGORY PILLS ── */
+    .categories{
+      background:#fff;border-bottom:1px solid #eee;padding:0 48px;
+      display:flex;gap:4px;overflow-x:auto;
+    }
+    .categories::-webkit-scrollbar{display:none}
+    .cat-pill{
+      display:flex;flex-direction:column;align-items:center;
+      padding:16px 20px;cursor:pointer;flex-shrink:0;
+      border-bottom:2px solid transparent;transition:all .2s;gap:5px;
+    }
+    .cat-pill:hover{border-color:var(--mid)}
+    .cat-pill.active{border-color:var(--dusk)}
+    .cat-icon{font-size:22px}
+    .cat-label{font-size:11px;font-weight:600;white-space:nowrap;color:var(--mid)}
+    .cat-pill.active .cat-label{color:var(--dusk)}
+    .cat-city-label{color:var(--electric)!important}
+    .cat-pill.active .cat-city-label{color:#1d4ed8!important}
+
+    /* ── EXPERIENCE CARDS ── */
+    .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+    .card{background:#fff;border-radius:20px;overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s;box-shadow:0 2px 16px rgba(0,0,0,0.06)}
+    .card:hover{transform:translateY(-6px);box-shadow:0 16px 48px rgba(0,0,0,0.14)}
+    .card-img{position:relative;height:210px;overflow:hidden}
+    .card-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+    .card:hover .card-img img{transform:scale(1.06)}
+    .card-badge{position:absolute;top:12px;left:12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;padding:5px 10px;border-radius:6px}
+    .badge-outdoor{background:var(--forest);color:var(--sand)}
+    .badge-city{background:var(--electric);color:#fff}
+    .badge-water{background:#0e7490;color:#fff}
+    .badge-ski{background:#7c3aed;color:#fff}
+    .card-fav{position:absolute;top:12px;right:12px;background:rgba(255,255,255,0.88);border:none;width:32px;height:32px;border-radius:50%;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .2s}
+    .card-fav:hover{transform:scale(1.1)}
+    .card-rating{position:absolute;bottom:12px;left:12px;background:rgba(26,58,42,0.85);color:var(--sand);font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px}
+    .diff-row{position:absolute;bottom:12px;right:12px;display:flex;gap:3px}
+    .diff-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.35)}
+    .diff-dot.filled{background:var(--ember)}
+    .city-vibe-tag{position:absolute;bottom:12px;right:12px;background:rgba(59,130,246,0.85);color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:1px}
+    .card-body{padding:16px 18px 18px}
+    .card-meta{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mid);margin-bottom:5px}
+    .card-title{font-size:16px;font-weight:800;margin-bottom:9px;letter-spacing:-0.3px;line-height:1.3}
+    .card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+    .tag{background:var(--light);color:var(--mid);font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;border:1px solid #e8e4de}
+    .tag-city{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+    .card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid #f0ede8}
+    .host-row{display:flex;align-items:center;gap:8px}
+    .host-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover}
+    .host-name{font-size:11px;color:var(--mid)}
+    .host-name strong{color:var(--dusk);display:block;font-size:13px}
+    .card-price{text-align:right}
+    .price-num{font-size:17px;font-weight:900}
+    .price-unit{font-size:11px;color:var(--mid)}
+    .members-only-badge{
+      position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+      background:rgba(26,58,42,0.72);backdrop-filter:blur(2px);
+    }
+    .lock-chip{background:var(--gold);color:#1c1c1e;font-size:12px;font-weight:800;padding:8px 18px;border-radius:30px;display:flex;align-items:center;gap:6px}
+
+    /* ── HOW IT WORKS ── */
+    .how-it-works{background:var(--forest);color:var(--sand)}
+    .how-it-works .section-eyebrow{color:var(--sage)}
+    .steps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:28px;margin-top:44px}
+    .step{display:flex;flex-direction:column;gap:14px}
+    .step-num{width:48px;height:48px;border-radius:14px;background:rgba(82,183,136,0.2);border:1.5px solid var(--sage);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:var(--sage)}
+    .step-title{font-size:17px;font-weight:800;color:var(--sand)}
+    .step-desc{font-size:13px;color:rgba(244,228,193,0.62);line-height:1.65}
+
+    /* ── HOST BANNER ── */
+    .host-banner{background:linear-gradient(135deg,var(--ember) 0%,#a83210 100%);border-radius:24px;padding:52px 60px;display:flex;align-items:center;justify-content:space-between;gap:28px;margin:0 48px 72px}
+    .host-text h2{font-size:clamp(22px,2.8vw,34px);font-weight:900;color:#fff;letter-spacing:-1px;margin-bottom:10px}
+    .host-text p{color:rgba(255,255,255,0.72);font-size:15px;max-width:440px;line-height:1.6}
+    .host-btn{background:#fff;color:var(--ember);border:none;padding:15px 32px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0}
+    .host-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.2)}
+
+    /* ── MEET PAGE ── */
+    .meet-hero{
+      padding-top:64px;
+      background:linear-gradient(to bottom right,#0f172a,#1e3a5f);
+      color:#fff;padding:120px 48px 80px;text-align:center;
+    }
+    .meet-hero .section-eyebrow{color:#93c5fd}
+    .meet-hero h1{font-size:clamp(32px,5vw,64px);font-weight:900;letter-spacing:-2px;line-height:1.05;margin-bottom:18px}
+    .meet-hero h1 em{color:#60a5fa;font-style:normal}
+    .meet-hero p{font-size:16px;color:rgba(255,255,255,0.65);max-width:500px;margin:0 auto 36px;line-height:1.7}
+    .meet-filter-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+    .meet-filter-btn{background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.7);padding:8px 18px;border-radius:30px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+    .meet-filter-btn.active,.meet-filter-btn:hover{background:rgba(96,165,250,0.2);border-color:#60a5fa;color:#fff}
+
+    /* Groups forming */
+    .groups-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+    .group-card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.07);cursor:pointer;transition:transform .25s,box-shadow .25s}
+    .group-card:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(0,0,0,0.12)}
+    .group-img{height:160px;overflow:hidden;position:relative}
+    .group-img img{width:100%;height:100%;object-fit:cover}
+    .group-spots{position:absolute;top:12px;right:12px;background:var(--ember);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px}
+    .group-body{padding:18px 20px}
+    .group-type{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--electric);margin-bottom:6px}
+    .group-title{font-size:16px;font-weight:800;margin-bottom:6px;letter-spacing:-0.3px}
+    .group-meta{font-size:12px;color:var(--mid);margin-bottom:14px}
+    .group-members{display:flex;align-items:center;gap:8px}
+    .member-stack{display:flex}
+    .member-stack img{width:28px;height:28px;border-radius:50%;border:2px solid #fff;object-fit:cover;margin-left:-8px}
+    .member-stack img:first-child{margin-left:0}
+    .group-count{font-size:12px;color:var(--mid)}
+    .group-vibe{
+      margin-top:14px;padding-top:14px;border-top:1px solid #f0ede8;
+      font-size:12px;color:var(--mid);font-style:italic;
+    }
+    .group-join-btn{
+      width:100%;margin-top:14px;background:var(--electric);color:#fff;border:none;
+      padding:11px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;
+    }
+    .group-join-btn:hover{background:#2563eb}
+    .group-join-btn.members-lock{background:var(--gold);color:#1c1c1e}
+
+    /* People profiles */
+    .profiles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+    .profile-card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 2px 14px rgba(0,0,0,0.06);transition:transform .2s,box-shadow .2s;cursor:pointer}
+    .profile-card:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,0.1)}
+    .profile-top{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+    .profile-avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;flex-shrink:0}
+    .profile-name{font-size:16px;font-weight:800;margin-bottom:2px}
+    .profile-loc{font-size:12px;color:var(--mid)}
+    .online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-left:4px}
+    .profile-bio{font-size:13px;color:#444;line-height:1.6;margin-bottom:12px}
+    .profile-activities{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+    .act-tag{font-size:11px;font-weight:600;background:var(--light);border:1px solid #e0dbd3;color:var(--mid);padding:3px 9px;border-radius:20px}
+    .profile-trip{
+      background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;
+      padding:10px 12px;font-size:12px;color:var(--moss);font-weight:600;margin-bottom:14px;
+    }
+    .profile-trip span{display:block;font-weight:400;color:var(--mid);font-size:11px;margin-top:2px}
+    .profile-msg-btn{width:100%;background:none;border:1.5px solid var(--electric);color:var(--electric);padding:9px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+    .profile-msg-btn:hover{background:var(--electric);color:#fff}
+    .profile-msg-btn.locked{border-color:var(--gold);color:#92400e;background:#fef9c3}
+
+    /* ── MEMBERSHIP PAGE ── */
+    .membership-hero{
+      padding-top:64px;
+      background:linear-gradient(135deg,#1c1c1e 0%,#2d1b69 100%);
+      color:#fff;padding:120px 48px 90px;text-align:center;
+    }
+    .membership-hero .section-eyebrow{color:#c4b5fd}
+    .membership-hero h1{font-size:clamp(32px,5vw,64px);font-weight:900;letter-spacing:-2px;line-height:1.05;margin-bottom:18px}
+    .membership-hero h1 em{color:#a78bfa;font-style:normal}
+    .membership-hero p{font-size:16px;color:rgba(255,255,255,0.6);max-width:480px;margin:0 auto;line-height:1.7}
+
+    /* Membership tiers */
+    .tiers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;padding:72px 48px}
+    .tier-card{
+      background:#fff;border-radius:24px;padding:36px 32px;
+      box-shadow:0 4px 24px rgba(0,0,0,0.08);position:relative;overflow:hidden;
+      border:2px solid transparent;transition:border-color .3s;
+    }
+    .tier-card.popular{border-color:var(--plum)}
+    .tier-card.founding{border-color:var(--gold)}
+    .tier-popular-badge{
+      position:absolute;top:0;right:0;
+      background:var(--plum);color:#fff;font-size:11px;font-weight:800;
+      padding:6px 18px;border-radius:0 22px 0 12px;letter-spacing:1px;text-transform:uppercase;
+    }
+    .tier-founding-badge{
+      position:absolute;top:0;right:0;
+      background:var(--gold);color:#1c1c1e;font-size:11px;font-weight:800;
+      padding:6px 18px;border-radius:0 22px 0 12px;letter-spacing:1px;text-transform:uppercase;
+    }
+    .tier-icon{font-size:32px;margin-bottom:16px}
+    .tier-name{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--mid);margin-bottom:8px}
+    .tier-price{font-size:40px;font-weight:900;letter-spacing:-1px;margin-bottom:4px}
+    .tier-price span{font-size:16px;font-weight:400;color:var(--mid)}
+    .tier-annual{font-size:12px;color:var(--mid);margin-bottom:20px}
+    .tier-desc{font-size:14px;color:var(--mid);line-height:1.65;margin-bottom:24px;border-bottom:1px solid #f0ede8;padding-bottom:24px}
+    .tier-features{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+    .tier-feature{display:flex;gap:10px;font-size:13px;align-items:flex-start}
+    .tier-feature .check{flex-shrink:0;font-size:14px}
+    .tier-feature .check.yes{color:var(--moss)}
+    .tier-feature .check.no{color:#ccc}
+    .tier-feature .feat-text{color:#444}
+    .tier-feature .feat-text.muted{color:#ccc}
+    .tier-btn{
+      width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:800;
+      cursor:pointer;border:none;transition:all .2s;
+    }
+    .tier-btn-free{background:var(--light);color:var(--dusk);border:1.5px solid #e0dbd3}
+    .tier-btn-free:hover{background:#eee}
+    .tier-btn-member{background:var(--plum);color:#fff}
+    .tier-btn-member:hover{background:#5b21b6;transform:translateY(-1px)}
+    .tier-btn-founding{background:var(--gold);color:#1c1c1e}
+    .tier-btn-founding:hover{background:#d97706;transform:translateY(-1px)}
+    .founding-note{font-size:11px;color:var(--mid);text-align:center;margin-top:8px}
+
+    /* Member perks section */
+    .perks-section{background:var(--light);padding:72px 48px}
+    .perks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;margin-top:44px}
+    .perk-card{background:#fff;border-radius:16px;padding:28px 24px;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+    .perk-icon{font-size:28px;margin-bottom:14px}
+    .perk-title{font-size:16px;font-weight:800;margin-bottom:8px;letter-spacing:-0.3px}
+    .perk-desc{font-size:13px;color:var(--mid);line-height:1.65}
+
+    /* Founding slots bar */
+    .founding-bar-section{background:var(--dusk);padding:48px;text-align:center}
+    .founding-bar-section p{color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:8px}
+    .founding-bar-section h3{color:#fff;font-size:24px;font-weight:900;margin-bottom:24px}
+    .slots-bar{background:rgba(255,255,255,0.1);border-radius:20px;height:12px;max-width:480px;margin:0 auto 12px;overflow:hidden}
+    .slots-fill{height:100%;background:var(--gold);border-radius:20px;width:73%}
+    .slots-text{color:rgba(255,255,255,0.5);font-size:12px}
+    .founding-cta{margin-top:28px;background:var(--gold);color:#1c1c1e;border:none;padding:16px 40px;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;transition:all .2s}
+    .founding-cta:hover{background:#d97706;transform:translateY(-1px)}
+
+    /* ── TESTIMONIALS ── */
+    .testimonials-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+    .testimonial{background:var(--light);border-radius:16px;padding:26px;border:1px solid #ede9e2}
+    .testi-stars{font-size:13px;margin-bottom:10px;color:var(--gold)}
+    .testi-quote{font-size:14px;line-height:1.7;color:var(--dusk);margin-bottom:18px;font-style:italic}
+    .testi-person{display:flex;align-items:center;gap:12px}
+    .testi-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover}
+    .testi-name{font-weight:700;font-size:13px}
+    .testi-trip{font-size:11px;color:var(--mid)}
+
+    /* ── MODAL ── */
+    .modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.65);align-items:center;justify-content:center;padding:24px}
+    .modal-overlay.open{display:flex}
+    .modal{background:#fff;border-radius:24px;width:100%;max-width:860px;max-height:90vh;overflow-y:auto}
+    .modal-hero-img{height:300px;position:relative}
+    .modal-hero-img img{width:100%;height:100%;object-fit:cover;border-radius:24px 24px 0 0}
+    .modal-close{position:absolute;top:14px;right:14px;background:rgba(255,255,255,0.9);border:none;border-radius:50%;width:36px;height:36px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .modal-body{padding:28px 32px 36px}
+    .modal-title{font-size:26px;font-weight:900;letter-spacing:-0.5px;margin-bottom:6px}
+    .modal-meta{display:flex;gap:14px;font-size:13px;color:var(--mid);margin-bottom:22px;flex-wrap:wrap}
+    .modal-grid{display:grid;grid-template-columns:1fr 300px;gap:36px}
+    .modal-desc{font-size:14px;line-height:1.75;color:#444;margin-bottom:22px}
+    .modal-includes h3{font-size:14px;font-weight:800;margin-bottom:10px}
+    .include-item{display:flex;gap:8px;font-size:13px;margin-bottom:7px;color:#444}
+    .include-item::before{content:'✓';color:var(--moss);font-weight:700;flex-shrink:0}
+    .booking-card{background:var(--light);border:1.5px solid #e0dbd3;border-radius:16px;padding:22px;position:sticky;top:24px}
+    .booking-price{font-size:24px;font-weight:900;margin-bottom:18px}
+    .booking-price span{font-size:14px;font-weight:400;color:var(--mid)}
+    .booking-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px}
+    .booking-row.total{font-weight:800;font-size:15px;border-top:1px solid #ddd;padding-top:10px;margin-top:6px}
+    .book-btn{width:100%;background:var(--ember);color:#fff;border:none;padding:14px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;margin-top:18px;transition:background .2s}
+    .book-btn:hover{background:#bf4815}
+    .book-btn.member-lock{background:var(--gold);color:#1c1c1e}
+    .safety-note{font-size:10px;color:var(--mid);text-align:center;margin-top:10px}
+
+    /* ── FOOTER ── */
+    footer{background:var(--dusk);color:rgba(255,255,255,0.45);padding:44px;text-align:center;font-size:12px}
+    footer strong{color:rgba(255,255,255,0.85)}
+
+    @media(max-width:700px){
+      nav{padding:0 18px}
+      .nav-tabs{display:none}
+      section{padding:52px 20px}
+      .tiers-grid{padding:52px 20px}
+      .perks-section{padding:52px 20px}
+      .host-banner{flex-direction:column;padding:32px 24px;margin:0 20px 52px}
+      .categories{padding:0 16px}
+      .modal-grid{grid-template-columns:1fr}
+      .meet-hero{padding:100px 24px 60px}
+      .membership-hero{padding:100px 24px 70px}
+      .founding-bar-section{padding:40px 24px}
+      .data-strip{padding:10px 20px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     NAV
+═══════════════════════════════════════════════════════ -->
+<nav>
+  <div class="nav-logo" onclick="showPage('explore')">🏔 Wild<span>Routes</span></div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" data-tab="explore"  onclick="showPage('explore')">Explore</button>
+    <button class="tab-btn"        data-tab="meet"     onclick="showPage('meet')">Meet</button>
+    <button class="tab-btn"        data-tab="membership" onclick="showPage('membership')">Membership</button>
+    <button class="tab-btn"        data-tab="explore"  onclick="showPage('explore')">For Hosts</button>
+  </div>
+  <div class="nav-cta">
+    <button class="btn-ghost">Log in</button>
+    <button class="btn-primary" onclick="showPage('membership')">Become a member</button>
+  </div>
+</nav>
+
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE: EXPLORE
+═══════════════════════════════════════════════════════ -->
+<div id="page-explore" class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-eyebrow">Experiences worth leaving the couch for</div>
+    <h1>Do something <em>real</em><br/>with real people</h1>
+    <p>From sunrise hikes in Yosemite to underground jazz crawls in Harlem — human-led experiences that actually get you off the screen.</p>
+    <div class="search-bar">
+      <div class="search-field">
+        <label>Activity</label>
+        <select>
+          <option>All experiences</option>
+          <option>City Experiences</option>
+          <option>Hiking & Trekking</option>
+          <option>Climbing</option>
+          <option>Sailing</option>
+          <option>Kayaking</option>
+          <option>Cycling</option>
+          <option>Skiing</option>
+          <option>Surfing</option>
+          <option>Wild Camping</option>
+        </select>
+      </div>
+      <div class="search-divider"></div>
+      <div class="search-field">
+        <label>City / Region</label>
+        <select>
+          <option>Anywhere in the US</option>
+          <option>New York City</option>
+          <option>California</option>
+          <option>Colorado</option>
+          <option>Pacific Northwest</option>
+          <option>Southwest / Desert</option>
+          <option>Florida</option>
+          <option>Appalachia</option>
+        </select>
+      </div>
+      <div class="search-divider"></div>
+      <div class="search-field">
+        <label>Duration</label>
+        <select>
+          <option>Any length</option>
+          <option>A few hours</option>
+          <option>Day trip</option>
+          <option>Weekend</option>
+          <option>1 week</option>
+          <option>2 weeks</option>
+        </select>
+      </div>
+      <button class="search-btn" onclick="alert('In production, this calls the search API and data-scraping pipeline.')">🔍</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-strip">
+    <div class="stat"><div class="stat-num">3<span>,200+</span></div><div class="stat-label">US Experiences</div></div>
+    <div class="stat"><div class="stat-num">50<span> states</span></div><div class="stat-label">Covered</div></div>
+    <div class="stat"><div class="stat-num">18<span>k+</span></div><div class="stat-label">People hosted</div></div>
+    <div class="stat"><div class="stat-num">4.9<span>★</span></div><div class="stat-label">Avg rating</div></div>
+  </div>
+
+  <!-- DATA SOURCE STRIP
+       ─────────────────────────────────────────────────────────────────────────
+       INTEGRATION HOOK: This strip shows which external data sources are
+       active. Replace the stubs in DataSources (bottom of <script>) with
+       real fetch/scrape calls. Each source feeds into the adventures[] array.
+       ─────────────────────────────────────────────────────────────────────────  -->
+  <div class="data-strip">
+    <span class="data-strip-label">Live sources</span>
+    <span class="data-source-badge"><span class="dot"></span>Eventbrite NYC</span>
+    <span class="data-source-badge"><span class="dot"></span>Meetup.com</span>
+    <span class="data-source-badge"><span class="dot"></span>AllTrails</span>
+    <span class="data-source-badge"><span class="dot pending"></span>NYC.gov Events</span>
+    <span class="data-source-badge"><span class="dot pending"></span>Outdoorsy</span>
+    <span class="data-source-badge"><span class="dot pending"></span>Strava Segments</span>
+    <button class="data-refresh-btn" onclick="triggerDataRefresh()">↻ Sync data</button>
+  </div>
+
+  <!-- Category pills -->
+  <div class="categories" id="categories">
+    <div class="cat-pill active"  onclick="filterCategory(this,'all')">       <span class="cat-icon">🌍</span><span class="cat-label">All</span></div>
+    <div class="cat-pill"         onclick="filterCategory(this,'city')">       <span class="cat-icon">🏙</span><span class="cat-label cat-city-label">NYC & Cities</span></div>
+    <div class="cat-pill"         onclick="filterCategory(this,'hiking')">     <span class="cat-icon">🥾</span><span class="cat-label">Trekking</span></div>
+    <div class="cat-pill"         onclick="filterCategory(this,'climbing')">   <span class="cat-icon">🧗</span><span class="cat-label">Climbing</span></div>
+    <div class="cat-pill"         onclick="filterCategory(this,'sailing')">    <span class="cat-icon">⛵</span><span class="cat-label">Sailing</span></div>
+    <div class="cat-pill"         onclick="filterCategory(this,'kayaking')">   <span class="cat-icon">🚣</span><span class="cat-label">Kayaking</span></div>
+    <div class="cat-pill"         onclick="filterCategory(this,'cycling')">    <span class="cat-icon">🚵</span><span class="cat-label">Bikepacking</span></div>
+    <div class="cat-pill"         onclick="filterCategory(this,'skiing')">     <span class="cat-icon">🎿</span><span class="cat-label">Ski Touring</span></div>
+    <div class="cat-pill"         onclick="filterCategory(this,'surfing')">    <span class="cat-icon">🏄</span><span class="cat-label">Surfing</span></div>
+    <div class="cat-pill"         onclick="filterCategory(this,'camping')">    <span class="cat-icon">🏕</span><span class="cat-label">Wild Camping</span></div>
+  </div>
+
+  <!-- Cards grid -->
+  <section>
+    <div class="flex-header">
+      <div>
+        <div class="section-eyebrow">Hand-curated + live scraped</div>
+        <h2 class="section-title">Experiences across the US</h2>
+        <p class="section-sub">Led by locals. Built for people who'd rather do something than watch someone else do it.</p>
+      </div>
+      <a href="#" class="view-all">View all 3,200+ →</a>
+    </div>
+    <div class="cards-grid" id="cards-grid"></div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how-it-works">
+    <div style="max-width:560px">
+      <div class="section-eyebrow">Simple as it gets</div>
+      <h2 class="section-title" style="color:var(--sand)">From screen to real life in 3 steps</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-title">Find your thing</div>
+        <div class="step-desc">Filter by vibe, not just activity. We pull from our own listings plus live event data from Eventbrite, Meetup, and AllTrails.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-title">See who's going</div>
+        <div class="step-desc">Every experience shows the host and who's already signed up. Members can browse the crew before committing.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-title">Show up in real life</div>
+        <div class="step-desc">No avatars. No DMs. You meet actual humans in an actual place doing an actual thing. The app just gets you there.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-title">Stay connected</div>
+        <div class="step-desc">After the trip, your group stays in WildRoutes. Plan the next one. Members get a private space to stay in touch.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Host CTA -->
+  <div class="host-banner">
+    <div class="host-text">
+      <h2>Run something worth doing?</h2>
+      <p>If you guide, sail, climb, teach foraging, or host underground dinners — list it. We handle discovery, payments, and the people. You handle the good stuff.</p>
+    </div>
+    <button class="host-btn" onclick="alert('Host onboarding flow — coming soon!')">List an experience →</button>
+  </div>
+
+  <!-- Testimonials -->
+  <section style="background:#fff">
+    <div class="flex-header">
+      <div>
+        <div class="section-eyebrow">From the community</div>
+        <h2 class="section-title">People who left the house</h2>
+      </div>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"I'm a software engineer from Manhattan. The jazz crawl in Harlem was the first time in months I genuinely forgot about my phone. Met people I'm still texting."</p>
+        <div class="testi-person">
+          <img class="testi-avatar" src="https://i.pravatar.cc/80?img=11" alt="avatar" />
+          <div><div class="testi-name">David K.</div><div class="testi-trip">Underground Jazz Crawl, Harlem</div></div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"Grand Canyon rim-to-rim with a guide who actually lives in Flagstaff. Not a tour company. Not a script. Just someone who loves that canyon and wanted to share it."</p>
+        <div class="testi-person">
+          <img class="testi-avatar" src="https://i.pravatar.cc/80?img=5" alt="avatar" />
+          <div><div class="testi-name">Priya S.</div><div class="testi-trip">Rim-to-Rim, Grand Canyon</div></div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"We did the Puget Sound kayak in November. It was freezing, it was perfect. Six strangers became friends by day two. Two of us are already planning the next trip."</p>
+        <div class="testi-person">
+          <img class="testi-avatar" src="https://i.pravatar.cc/80?img=33" alt="avatar" />
+          <div><div class="testi-name">Tom B.</div><div class="testi-trip">Puget Sound Kayaking, Washington</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /page-explore -->
+
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE: MEET
+═══════════════════════════════════════════════════════ -->
+<div id="page-meet" class="page hidden">
+
+  <div class="meet-hero">
+    <div class="section-eyebrow">We live in a digital world</div>
+    <h1>Meet people<br/>in <em>real life</em></h1>
+    <p>WildRoutes is built to get people off apps and into the world — together. Find a crew for your next adventure, or join one already forming.</p>
+    <div class="meet-filter-row">
+      <button class="meet-filter-btn active" onclick="filterMeet(this,'all')">All</button>
+      <button class="meet-filter-btn" onclick="filterMeet(this,'nyc')">New York City</button>
+      <button class="meet-filter-btn" onclick="filterMeet(this,'california')">California</button>
+      <button class="meet-filter-btn" onclick="filterMeet(this,'colorado')">Colorado</button>
+      <button class="meet-filter-btn" onclick="filterMeet(this,'remote')">Remote / Multi-state</button>
+    </div>
+  </div>
+
+  <!-- Groups forming -->
+  <section style="background:#fff">
+    <div class="flex-header">
+      <div>
+        <div class="section-eyebrow">Trips with open spots</div>
+        <h2 class="section-title">Groups forming now</h2>
+        <p class="section-sub">Real people booking real experiences — with room for you.</p>
+      </div>
+    </div>
+    <div class="groups-grid" id="groups-grid"></div>
+  </section>
+
+  <!-- Find your crew -->
+  <section>
+    <div class="flex-header">
+      <div>
+        <div class="section-eyebrow">Looking for a partner</div>
+        <h2 class="section-title">Find your crew</h2>
+        <p class="section-sub">Members looking for adventure partners. Message them to connect — or join the same experience and meet in real life.</p>
+      </div>
+    </div>
+    <div class="profiles-grid" id="profiles-grid"></div>
+    <div style="text-align:center;margin-top:36px">
+      <div style="font-size:13px;color:var(--mid);margin-bottom:12px">🔒 Full messaging and crew features are available to Members</div>
+      <button class="btn-primary" style="padding:14px 36px;font-size:15px" onclick="showPage('membership')">Unlock Meet with Membership →</button>
+    </div>
+  </section>
+
+  <!-- How Meet works -->
+  <section class="how-it-works">
+    <div style="max-width:560px">
+      <div class="section-eyebrow">How it works</div>
+      <h2 class="section-title" style="color:var(--sand)">Built for IRL, not for scrolling</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-title">Browse who's going</div>
+        <div class="step-desc">Every experience shows member profiles of who's already signed up. See their vibe, experience level, and what else they've done.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-title">Message before you go</div>
+        <div class="step-desc">Chat with the group before the trip. Members can intro themselves, ask questions, and coordinate. No algorithm — just people.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-title">Show up</div>
+        <div class="step-desc">That's the whole point. The app gets out of the way. You show up, do the thing, and meet people you'd never have found online.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-title">Keep the group</div>
+        <div class="step-desc">After each experience, your group gets a private channel. Plan the next one. Members who've done 3+ experiences get Founding status.</div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /page-meet -->
+
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE: MEMBERSHIP
+═══════════════════════════════════════════════════════ -->
+<div id="page-membership" class="page hidden">
+
+  <div class="membership-hero">
+    <div class="section-eyebrow">Join the community</div>
+    <h1>Not a platform.<br/>A <em>membership.</em></h1>
+    <p>WildRoutes is built around people, not products. Members get access to exclusive experiences, the Meet feature, and a community that actually shows up.</p>
+  </div>
+
+  <!-- Tier cards -->
+  <div class="tiers-grid">
+
+    <!-- Explorer (Free) -->
+    <div class="tier-card">
+      <div class="tier-icon">🗺</div>
+      <div class="tier-name">Explorer</div>
+      <div class="tier-price">$0 <span>/ month</span></div>
+      <div class="tier-annual" style="color:transparent">—</div>
+      <p class="tier-desc">Browse everything. Book open public experiences. Get a feel for the community before going all in.</p>
+      <div class="tier-features">
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">Browse all experiences</span></div>
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">Book public listings</span></div>
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">Save wishlists</span></div>
+        <div class="tier-feature"><span class="check no">✕</span><span class="feat-text muted">Meet & crew features</span></div>
+        <div class="tier-feature"><span class="check no">✕</span><span class="feat-text muted">Members-only drops</span></div>
+        <div class="tier-feature"><span class="check no">✕</span><span class="feat-text muted">Early access booking</span></div>
+        <div class="tier-feature"><span class="check no">✕</span><span class="feat-text muted">Private group chat</span></div>
+      </div>
+      <button class="tier-btn tier-btn-free">Current plan</button>
+    </div>
+
+    <!-- Member -->
+    <div class="tier-card popular">
+      <div class="tier-popular-badge">Most popular</div>
+      <div class="tier-icon">🧭</div>
+      <div class="tier-name">Member</div>
+      <div class="tier-price">$19 <span>/ month</span></div>
+      <div class="tier-annual">or $179/year — save 21%</div>
+      <p class="tier-desc">The full WildRoutes experience. Access the Meet feature, exclusive city drops, early booking windows, and private group channels.</p>
+      <div class="tier-features">
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">Everything in Explorer</span></div>
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">Full Meet & crew features</span></div>
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">Members-only experiences</span></div>
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">Early booking access (48hrs)</span></div>
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">Private post-trip group chat</span></div>
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">NYC & city exclusive drops</span></div>
+        <div class="tier-feature"><span class="check no">✕</span><span class="feat-text muted">Founding perks & IRL summit</span></div>
+      </div>
+      <button class="tier-btn tier-btn-member" onclick="alert('Checkout flow — coming soon!')">Join as Member →</button>
+    </div>
+
+    <!-- Founding Member -->
+    <div class="tier-card founding">
+      <div class="tier-founding-badge">Limited — 500 spots</div>
+      <div class="tier-icon">🏔</div>
+      <div class="tier-name">Founding Member</div>
+      <div class="tier-price">$49 <span>/ month</span></div>
+      <div class="tier-annual">or $449/year — locked in for life</div>
+      <p class="tier-desc">For the serious ones. Every Member perk plus exclusive expedition drops, a spot at the annual IRL summit, and a seat at the table as we build this.</p>
+      <div class="tier-features">
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">Everything in Member</span></div>
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">Exclusive expedition drops</span></div>
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">Annual IRL WildRoutes Summit</span></div>
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">Direct line to founders</span></div>
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">Price locked forever</span></div>
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">Founding Member badge</span></div>
+        <div class="tier-feature"><span class="check yes">✓</span><span class="feat-text">Host network access</span></div>
+      </div>
+      <button class="tier-btn tier-btn-founding" onclick="alert('Founding Member checkout — coming soon!')">Claim your spot →</button>
+      <p class="founding-note">365 of 500 spots claimed</p>
+    </div>
+
+  </div>
+
+  <!-- Founding slots bar -->
+  <div class="founding-bar-section">
+    <p>Founding Member spots remaining</p>
+    <h3>135 spots left at $49/month — locked in for life</h3>
+    <div class="slots-bar"><div class="slots-fill"></div></div>
+    <div class="slots-text">365 / 500 claimed</div>
+    <button class="founding-cta" onclick="alert('Founding Member checkout!')">Claim a Founding spot →</button>
+  </div>
+
+  <!-- Perks section -->
+  <section class="perks-section">
+    <div class="flex-header">
+      <div>
+        <div class="section-eyebrow">Why it's worth it</div>
+        <h2 class="section-title">What Members actually get</h2>
+        <p class="section-sub">Beyond the booking platform — a community infrastructure for people who want to meet in real life.</p>
+      </div>
+    </div>
+    <div class="perks-grid">
+      <div class="perk-card">
+        <div class="perk-icon">🔑</div>
+        <div class="perk-title">Exclusive drops</div>
+        <div class="perk-desc">Some experiences are never listed publicly. A private sail, a rooftop dinner, an off-season canyon slot. Members-only, first come first served.</div>
+      </div>
+      <div class="perk-card">
+        <div class="perk-icon">👥</div>
+        <div class="perk-title">The Meet feature</div>
+        <div class="perk-desc">Browse who's going to any experience. Message your crew before you arrive. No algorithm deciding who you talk to.</div>
+      </div>
+      <div class="perk-card">
+        <div class="perk-icon">⏰</div>
+        <div class="perk-title">48-hour early access</div>
+        <div class="perk-desc">Popular experiences — Grand Canyon permits, peak-season Yosemite climbs, NYC rooftop dinners — sell out. Members get 48 hours before the public.</div>
+      </div>
+      <div class="perk-card">
+        <div class="perk-icon">💬</div>
+        <div class="perk-title">Post-trip group channels</div>
+        <div class="perk-desc">After each experience, your group gets a private space. Plan the next one. Stay in touch. Replaces the group chat you'd have started anyway.</div>
+      </div>
+      <div class="perk-card">
+        <div class="perk-icon">🏙</div>
+        <div class="perk-title">NYC & city exclusives</div>
+        <div class="perk-desc">Rooftop foraging, dawn swims, underground dinners, private studio sessions — hyper-local city experiences that aren't on any other platform.</div>
+      </div>
+      <div class="perk-card">
+        <div class="perk-icon">🌐</div>
+        <div class="perk-title">Aggregated + curated</div>
+        <div class="perk-desc">We pull from Eventbrite, Meetup, AllTrails, and more — then layer in WildRoutes exclusives. Members see the full picture in one place.</div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /page-membership -->
+
+
+<!-- ══════════════════════════════════════════════════════
+     FOOTER (shared)
+═══════════════════════════════════════════════════════ -->
+<footer>
+  <div style="font-size:22px;font-weight:900;color:#fff;margin-bottom:14px">🏔 WildRoutes</div>
+  <p style="margin-bottom:6px"><strong>Real experiences. Real people. United States.</strong></p>
+  <p>Prototype concept — not affiliated with Airbnb or any listed data source.</p>
+  <p style="margin-top:20px;font-size:10px">© 2026 WildRoutes · Concept prototype</p>
+</footer>
+
+
+<!-- ══════════════════════════════════════════════════════
+     MODAL (shared)
+═══════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-hero-img">
+      <img id="modal-img" src="" alt="" />
+      <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="modal-badge" style="display:inline-block;margin-bottom:10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;padding:5px 10px;border-radius:6px"></div>
+      <h2 class="modal-title" id="modal-title"></h2>
+      <div class="modal-meta" id="modal-meta"></div>
+      <div class="modal-grid">
+        <div>
+          <p class="modal-desc" id="modal-desc"></p>
+          <div class="modal-includes"><h3>What's included</h3><div id="modal-includes"></div></div>
+        </div>
+        <div>
+          <div class="booking-card">
+            <div class="booking-price" id="modal-price"></div>
+            <div class="booking-row"><span>Duration</span><span id="modal-days"></span></div>
+            <div class="booking-row"><span>Subtotal</span><span id="modal-subtotal"></span></div>
+            <div class="booking-row"><span>WildRoutes fee (8%)</span><span id="modal-fee"></span></div>
+            <div class="booking-row total"><span>Total</span><span id="modal-total"></span></div>
+            <button class="book-btn" id="modal-book-btn" onclick="handleBooking()">Request to book</button>
+            <p class="safety-note">🔒 Secure · Verified host · Full refund if cancelled</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     SCRIPT
+═══════════════════════════════════════════════════════ -->
+<script>
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   DATA SOURCES — SCRAPING / API INTEGRATION HOOKS
+   ─────────────────────────────────────────────────────────────────────────────
+   Replace stub fetch calls with real server-side scraper endpoints.
+   Each source feeds into the adventures[] array below via mergeScrapedData().
+   Server-side scraping recommended (Puppeteer/Playwright) to avoid CORS.
+   ───────────────────────────────────────────────────────────────────────────── */
+const DataSources = {
+  eventbrite: {
+    label: 'Eventbrite',
+    endpoint: '/api/scrape/eventbrite',   // expects [{title,img,location,price,category,url}]
+    category: 'city',
+    active: false,
+  },
+  meetup: {
+    label: 'Meetup.com',
+    endpoint: '/api/scrape/meetup',        // same schema
+    category: 'city',
+    active: false,
+  },
+  alltrails: {
+    label: 'AllTrails',
+    endpoint: '/api/scrape/alltrails',     // outdoor activities
+    category: 'hiking',
+    active: false,
+  },
+  nycgov: {
+    label: 'NYC.gov Events',
+    endpoint: '/api/scrape/nycgov',
+    category: 'city',
+    active: false,
+  },
+  outdoorsy: {
+    label: 'Outdoorsy',
+    endpoint: '/api/scrape/outdoorsy',
+    category: 'camping',
+    active: false,
+  },
+  strava: {
+    label: 'Strava Segments',
+    endpoint: '/api/scrape/strava',
+    category: 'cycling',
+    active: false,
+  },
+};
+
+/* STUB — replace with real fetch logic */
+async function fetchFromSource(sourceKey) {
+  const src = DataSources[sourceKey];
+  if (!src) return [];
+  console.log(`[DataSource] Fetching from: ${src.endpoint}`);
+  // return await fetch(src.endpoint).then(r => r.json()).catch(() => []);
+  return []; // returns [] until endpoint is wired up
+}
+
+async function mergeScrapedData(scraped) {
+  // Normalize scraped entries to match the adventures[] schema
+  // then deduplicate by title+location and push into adventures[]
+  console.log('[DB] Merge would push', scraped.length, 'scraped entries into adventures[]');
+}
+
+async function triggerDataRefresh() {
+  console.log('[DB] Manual sync triggered');
+  const btn = document.querySelector('.data-refresh-btn');
+  btn.textContent = '↻ Syncing…';
+  const sources = Object.keys(DataSources);
+  const results = await Promise.allSettled(sources.map(fetchFromSource));
+  const all = results.flatMap(r => r.status === 'fulfilled' ? r.value : []);
+  await mergeScrapedData(all);
+  btn.textContent = '✓ Synced';
+  setTimeout(() => { btn.textContent = '↻ Sync data'; }, 2000);
+}
+
+/* Auto-refresh on load */
+window.addEventListener('load', () => {
+  // triggerDataRefresh(); // uncomment when endpoints are live
+  console.log('[WildRoutes] Data layer ready. Wire up DataSources endpoints to activate scraping.');
+});
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   ADVENTURE / EXPERIENCE DATA  (US-focused, incl. NYC city experiences)
+   ───────────────────────────────────────────────────────────────────────────── */
+const adventures = [
+  /* ── NYC CITY EXPERIENCES ── */
+  {
+    id:1, category:'city', badge:'🏙 NYC · City', badgeClass:'badge-city',
+    title:'Underground Jazz Crawl — Harlem & West Village',
+    location:'New York, NY', region:'nyc', duration:1, price:65,
+    difficulty:1, rating:4.96, reviews:112,
+    tags:['Evening','Small group','No tourists','Bars & clubs'],
+    img:'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&q=75',
+    hostName:'Marcus J.', hostAvatar:'https://i.pravatar.cc/60?img=14',
+    membersOnly:false, isCity:true, cityVibe:'Social',
+    desc:'Marcus grew up in Harlem and has been going to these clubs since he was a teenager. This 4-hour evening crawl hits three non-touristy jazz venues — no cover charge lineups, no watered-down drinks, no tourists. You hear the real thing. Groups max at 6.',
+    includes:['3 venues, hand-picked','1 drink at each stop','Marcus on the history & musicians','Pre-crawl cocktail brief','Subway navigation tips','Phone-free policy enforced']
+  },
+  {
+    id:2, category:'city', badge:'🏙 NYC · City', badgeClass:'badge-city',
+    title:'Dawn Swim & Cold Plunge — Rockaway Beach',
+    location:'New York, NY', region:'nyc', duration:1, price:35,
+    difficulty:2, rating:4.88, reviews:74,
+    tags:['5am start','Cold water','All year','Max 8'],
+    img:'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=600&q=75',
+    hostName:'Sara L.', hostAvatar:'https://i.pravatar.cc/60?img=47',
+    membersOnly:false, isCity:true, cityVibe:'Active',
+    desc:"Sara runs a year-round dawn swim group at Rockaway Beach that started with 3 friends and is now a proper community. You meet at 5:15am, swim in whatever the Atlantic throws at you, warm up with coffee on the boardwalk, and catch the first A train back to Manhattan. The city hasn't woken up yet. You have.",
+    includes:['Guided entry & exit','Safety float','Post-swim coffee','Towels (bring your own swimsuit)','Optional breathwork warm-up','WhatsApp group invite']
+  },
+  {
+    id:3, category:'city', badge:'🏙 NYC · City', badgeClass:'badge-city',
+    title:'Night Cycling: NYC Bridges Loop',
+    location:'New York, NY', region:'nyc', duration:1, price:45,
+    difficulty:2, rating:4.93, reviews:88,
+    tags:['Night ride','Brooklyn Bridge','No cars','25 miles'],
+    img:'https://images.unsplash.com/photo-1476820865390-c52aeebb9891?w=600&q=75',
+    hostName:'Toni R.', hostAvatar:'https://i.pravatar.cc/60?img=22',
+    membersOnly:false, isCity:true, cityVibe:'Active',
+    desc:'A 25-mile loop departing at 10pm crossing Brooklyn, Manhattan, Williamsburg, and Queensboro bridges. Roads are quiet, lights are extraordinary, and the city feels completely different at night on a bike. Toni has done this route 200+ times and knows every shortcut.',
+    includes:['Route GPX','Bike light rental (if needed)','Pit stop at Dumbo','End with late-night slice','Mechanic tools on-route','Pace: 12–15mph, no drop']
+  },
+  {
+    id:4, category:'city', badge:'🏙 NYC · Members', badgeClass:'badge-city',
+    title:'Foraging Walk — Van Cortlandt Park with a Botanist',
+    location:'New York, NY', region:'nyc', duration:1, price:0,
+    difficulty:1, rating:5.0, reviews:41,
+    tags:['Members only','Morning','Wild edibles','Max 6'],
+    img:'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=75',
+    hostName:'Dr. Elena V.', hostAvatar:'https://i.pravatar.cc/60?img=9',
+    membersOnly:true, isCity:true, cityVibe:'Educational',
+    desc:'Dr. Elena is an NYU botanist who leads foraging walks in Van Cortlandt Park — the most overlooked corner of the NYC park system. You learn to identify 15+ edible and medicinal plants, taste what you find, and leave with a hand-illustrated ID sheet. This experience is exclusively for WildRoutes members. Max 6 people.',
+    includes:['3-hour guided walk','Botanist ID handbook','Tasting of foraged items','Recipe card for season','Hot tea brewed on trail','Monthly drop — members first']
+  },
+  {
+    id:5, category:'city', badge:'🏙 NYC · City', badgeClass:'badge-city',
+    title:'Rooftop Urban Farm Dinner — Brooklyn Grange',
+    location:'Brooklyn, NY', region:'nyc', duration:1, price:120,
+    difficulty:1, rating:4.91, reviews:55,
+    tags:['Farm-to-table','Sunset views','Small table','Seasonal menu'],
+    img:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=75',
+    hostName:'Brooklyn Grange', hostAvatar:'https://i.pravatar.cc/60?img=60',
+    membersOnly:false, isCity:true, cityVibe:'Social',
+    desc:"Dinner on the rooftop of Brooklyn Grange — a working farm 10 stories above the Brooklyn Navy Yard. The chef uses what's growing on the roof that week. 12 seats, communal table, strangers become dinner companions by the second course. One of the best views in New York.",
+    includes:['5-course seasonal menu','Farm tour before dinner','Wine & natural drinks','Chef intro & sourcing story','Sunset timing guaranteed','Brooklyn Grange produce to take home']
+  },
+  {
+    id:6, category:'city', badge:'🏙 NYC · Members', badgeClass:'badge-city',
+    title:'Parkour & Movement Lab — Tompkins Square Park',
+    location:'New York, NY', region:'nyc', duration:1, price:0,
+    difficulty:3, rating:4.84, reviews:28,
+    tags:['Members only','Saturday AM','Physical','All levels'],
+    img:'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&q=75',
+    hostName:'Jess T.', hostAvatar:'https://i.pravatar.cc/60?img=31',
+    membersOnly:true, isCity:true, cityVibe:'Active',
+    desc:"Jess trains parkour and movement in NYC parks every weekend. This Saturday session at Tompkins Square Park covers basic vaults, balance work, and how to see urban environments differently. Completely beginner-friendly — you don't need to jump off anything. You just need to show up. Members only to keep it small.",
+    includes:['2-hour guided session','Movement theory intro','Beginner & advanced tracks','Warm-up & cool-down','Technique video review','Post-session coffee run']
+  },
+
+  /* ── US OUTDOOR ADVENTURES ── */
+  {
+    id:7, category:'hiking', badge:'🥾 Trekking', badgeClass:'badge-outdoor',
+    title:'Grand Canyon Rim-to-Rim — 4 Days',
+    location:'Arizona', region:'southwest', duration:4, price:210,
+    difficulty:4, rating:4.97, reviews:63,
+    tags:['Permit included','24 miles','Mule support','Max 6'],
+    img:'https://images.unsplash.com/photo-1615551043360-33de8b5f410c?w=600&q=75',
+    hostName:'Jake R.', hostAvatar:'https://i.pravatar.cc/60?img=52',
+    membersOnly:false, isCity:false, cityVibe:null,
+    desc:"Jake has guided the R2R 30+ times. This 4-day route goes North-to-South, camping at Bright Angel and Cottonwood. He handles the notoriously hard-to-get permits. Max 6 people so it stays quiet. You'll cover 24 miles through one of the world's great landscapes with someone who could write a book about it.",
+    includes:['All permits','Mule supply support (day 2)','All camp meals','Emergency GPS device','Ranger check-ins','Flagstaff hotel transfer']
+  },
+  {
+    id:8, category:'hiking', badge:'🥾 Trekking', badgeClass:'badge-outdoor',
+    title:'Yosemite High Sierra Camp Loop — 6 Days',
+    location:'California', region:'california', duration:6, price:195,
+    difficulty:3, rating:4.94, reviews:48,
+    tags:['Half Dome option','Camp-to-camp','Permit handled','Small group'],
+    img:'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=600&q=75',
+    hostName:'Maria S.', hostAvatar:'https://i.pravatar.cc/60?img=43',
+    membersOnly:false, isCity:false, cityVibe:null,
+    desc:"The High Sierra Camp loop is one of the best-kept secrets in US hiking — camps with hot showers and hot meals every 10 miles, strung through glacial terrain above 10,000 feet. Maria handles the lottery-based permits, plans the daily route, and knows which camps have the best sunsets. Optional Half Dome day if conditions allow.",
+    includes:['All High Sierra Camp permits','Daily camp dinners & breakfast','Shared tent accommodation','Route maps & waypoints','Bear canister rental','Trailhead transport']
+  },
+  {
+    id:9, category:'climbing', badge:'🧗 Climbing', badgeClass:'badge-outdoor',
+    title:'Red Rocks Multi-Pitch — 5 Days',
+    location:'Nevada', region:'southwest', duration:5, price:240,
+    difficulty:4, rating:4.89, reviews:37,
+    tags:['AMGA guide','Multi-pitch','Sandstone','Small group'],
+    img:'https://images.unsplash.com/photo-1551632811-561732d1e306?w=600&q=75',
+    hostName:'Chris D.', hostAvatar:'https://i.pravatar.cc/60?img=7',
+    membersOnly:false, isCity:false, cityVibe:null,
+    desc:"Red Rocks outside Las Vegas is world-class multi-pitch sandstone climbing, and Chris — an AMGA-certified guide — lives 20 minutes from the canyon. 5 days, progressive route selection based on your level, and a city that doesn't get dark until you want it to. Max 4 people.",
+    includes:['AMGA-certified guiding','All climbing hardware','Daily route selection','Las Vegas accommodation (incl.)','Approach transport','Skills debrief each evening']
+  },
+  {
+    id:10, category:'kayaking', badge:'🚣 Sea Kayaking', badgeClass:'badge-water',
+    title:'Puget Sound Sea Kayaking — 7 Days',
+    location:'Washington State', region:'northwest', duration:7, price:175,
+    difficulty:3, rating:4.91, reviews:29,
+    tags:['Orca season','Island camping','Ferry support','Max 8'],
+    img:'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=600&q=75',
+    hostName:'Lars H.', hostAvatar:'https://i.pravatar.cc/60?img=59',
+    membersOnly:false, isCity:false, cityVibe:null,
+    desc:"7 days paddling the San Juan Islands in Puget Sound — some of the best sea kayaking in North America. You camp on state islands, paddle past orca pods during summer, and eat fresh Dungeness crab from the trap we set each night. Lars is a Coast Guard-licensed guide with 12 years on this water.",
+    includes:['All kayak equipment','Dry bags & safety gear','Island camping each night','All meals (incl. crab nights)','Orca spotter contacts','Seattle airport pickup']
+  },
+  {
+    id:11, category:'cycling', badge:'🚵 Bikepacking', badgeClass:'badge-outdoor',
+    title:'Colorado Rockies Bikepacking — 10 Days',
+    location:'Colorado', region:'colorado', duration:10, price:95,
+    difficulty:4, rating:4.88, reviews:22,
+    tags:['Above 12,000ft','Self-supported','Epic climbs','Limited spots'],
+    img:'https://images.unsplash.com/photo-1517649763962-0c623066013b?w=600&q=75',
+    hostName:'Julien B.', hostAvatar:'https://i.pravatar.cc/60?img=12',
+    membersOnly:false, isCity:false, cityVibe:null,
+    desc:"A 10-day bikepacking route across the Colorado Rockies — from Denver to Durango via the Collegiate Peaks, crossing 6 passes above 12,000 feet. You carry your own gear. Julien carries the route knowledge, a mechanical toolkit, and an emergency plan. Serious fitness required. One of the great American bikepacking routes.",
+    includes:['Full GPX route files','Daily resupply planning','Mobile mechanic support','3 hotel nights (big pass days)','Emergency extraction plan','Altitude acclimatization advice']
+  },
+  {
+    id:12, category:'sailing', badge:'⛵ Sailing', badgeClass:'badge-water',
+    title:'Florida Keys Liveaboard Sail — 8 Days',
+    location:'Florida', region:'florida', duration:8, price:165,
+    difficulty:2, rating:4.95, reviews:44,
+    tags:['Anchor-out nights','Snorkeling','Key West finish','Max 4'],
+    img:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=600&q=75',
+    hostName:'Nikos P.', hostAvatar:'https://i.pravatar.cc/60?img=14',
+    membersOnly:false, isCity:false, cityVibe:null,
+    desc:"8 days sailing the Florida Keys from Miami to Key West — sleeping on anchor every night, snorkeling the reef at dawn, and ending with the world's most unironic sunset in Key West. Nikos is a lifelong sailor who moved to Florida specifically for this water. No marinas. No crowds.",
+    includes:['All meals on board','Snorkeling & spearfishing gear','Sailing instruction','Anchor-out every night','Key West hotel (final night)','Miami airport pickup']
+  },
+  {
+    id:13, category:'skiing', badge:'🎿 Ski Touring', badgeClass:'badge-ski',
+    title:'Montana Backcountry Ski — 6 Days',
+    location:'Montana', region:'northwest', duration:6, price:220,
+    difficulty:5, rating:4.99, reviews:14,
+    tags:['Hut-to-hut','Avalanche training','Off-piste','Max 4'],
+    img:'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=600&q=75',
+    hostName:'Sophie V.', hostAvatar:'https://i.pravatar.cc/60?img=43',
+    membersOnly:false, isCity:false, cityVibe:null,
+    desc:"6 days of hut-to-hut ski touring in the Beartooth Range of Montana — one of the most remote and rewarding backcountry zones in the country. Sophie is a certified ski guide with 15 years in this terrain. Strong off-piste skiing and avalanche awareness essential. Max 4 people. Not for beginners.",
+    includes:['AIARE L1 guide','All avalanche equipment','Hut-to-hut accommodation','All hut meals','Emergency satellite comms','Bozeman airport pickup']
+  },
+  {
+    id:14, category:'camping', badge:'🏕 Wild Camping', badgeClass:'badge-outdoor',
+    title:'Appalachian Trail Section Hike — 9 Days',
+    location:'Virginia / North Carolina', region:'appalachia', duration:9, price:85,
+    difficulty:3, rating:4.87, reviews:38,
+    tags:['500-mile section','Thru-hiker culture','Shelters','Max 6'],
+    img:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=75',
+    hostName:'Fiona M.', hostAvatar:'https://i.pravatar.cc/60?img=47',
+    membersOnly:false, isCity:false, cityVibe:null,
+    desc:"9 days on the most iconic section of the AT — Roan Mountain through the Smokies. Fiona is a former thru-hiker who now leads small groups on sections of the trail, including the culture, the community, and the actual technique of long-distance hiking. You'll sleep in AT shelters alongside real thru-hikers.",
+    includes:['All camp food','Trail permits','AT shelter reservations','Gear list & prep call','Resupply logistics','Shuttle logistics both ends']
+  },
+  {
+    id:15, category:'surfing', badge:'🏄 Surfing', badgeClass:'badge-water',
+    title:'Oregon Coast Surf & Camp — 5 Days',
+    location:'Oregon', region:'northwest', duration:5, price:110,
+    difficulty:2, rating:4.82, reviews:31,
+    tags:['Pacific swells','Beach camping','Cold water','Coaching incl.'],
+    img:'https://images.unsplash.com/photo-1505459668311-8dfac7952bf0?w=600&q=75',
+    hostName:'Yassine A.', hostAvatar:'https://i.pravatar.cc/60?img=68',
+    membersOnly:false, isCity:false, cityVibe:null,
+    desc:"5 days surfing the wild Oregon Coast — cold water, powerful Pacific swells, and almost nobody else in the lineup. Yassine knows the coast north of Florence intimately. You camp on the beach, surf twice a day, and get proper coaching on reading Pacific breaks. Wetsuits provided. Intermediate surf level.",
+    includes:['Surfboard & 5mm wetsuit','Beach camping setup','All meals','Surf coaching (2 sessions/day)','Van transport coast to coast','4WD access to secret spots']
+  },
+];
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   MEET — GROUPS FORMING
+   ───────────────────────────────────────────────────────────────────────────── */
+const meetGroups = [
+  {
+    id:1, type:'Trekking', title:'Grand Canyon R2R — October', location:'Arizona',
+    spotsLeft:3, totalSpots:6, date:'Oct 12–16, 2026', region:'southwest',
+    vibe:'Mixed ability, relaxed pace, very social',
+    img:'https://images.unsplash.com/photo-1615551043360-33de8b5f410c?w=400&q=70',
+    members:['https://i.pravatar.cc/40?img=11','https://i.pravatar.cc/40?img=5','https://i.pravatar.cc/40?img=33'],
+    membersOnly:false,
+  },
+  {
+    id:2, type:'City Experience', title:'Monthly Jazz Crawl — Harlem', location:'New York, NY',
+    spotsLeft:2, totalSpots:6, date:'Every 2nd Friday', region:'nyc',
+    vibe:'Curious, social, music lovers — no expertise needed',
+    img:'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&q=70',
+    members:['https://i.pravatar.cc/40?img=22','https://i.pravatar.cc/40?img=47','https://i.pravatar.cc/40?img=60','https://i.pravatar.cc/40?img=9'],
+    membersOnly:false,
+  },
+  {
+    id:3, type:'Sea Kayaking', title:'Puget Sound — November Run', location:'Washington',
+    spotsLeft:4, totalSpots:8, date:'Nov 3–9, 2026', region:'northwest',
+    vibe:'Adventurous, cold-water embracers, any skill level',
+    img:'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=400&q=70',
+    members:['https://i.pravatar.cc/40?img=14','https://i.pravatar.cc/40?img=7'],
+    membersOnly:false,
+  },
+  {
+    id:4, type:'Members Only', title:'Founding Member Summit — Colorado', location:'Colorado',
+    spotsLeft:12, totalSpots:40, date:'Jan 23–26, 2027', region:'colorado',
+    vibe:'First WildRoutes IRL summit — meet the community',
+    img:'https://images.unsplash.com/photo-1517649763962-0c623066013b?w=400&q=70',
+    members:['https://i.pravatar.cc/40?img=31','https://i.pravatar.cc/40?img=43','https://i.pravatar.cc/40?img=52','https://i.pravatar.cc/40?img=59'],
+    membersOnly:true,
+  },
+  {
+    id:5, type:'Bikepacking', title:'Colorado Rockies — September', location:'Colorado',
+    spotsLeft:2, totalSpots:5, date:'Sep 6–15, 2026', region:'colorado',
+    vibe:'Strong cyclists only, team mentality, no drop',
+    img:'https://images.unsplash.com/photo-1476820865390-c52aeebb9891?w=400&q=70',
+    members:['https://i.pravatar.cc/40?img=68','https://i.pravatar.cc/40?img=12'],
+    membersOnly:false,
+  },
+  {
+    id:6, type:'City Experience', title:'Dawn Swim Club — Rockaway', location:'New York, NY',
+    spotsLeft:5, totalSpots:8, date:'Every Sunday, 5:15am', region:'nyc',
+    vibe:'Early risers, cold-water curious, all welcome',
+    img:'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=400&q=70',
+    members:['https://i.pravatar.cc/40?img=5','https://i.pravatar.cc/40?img=11','https://i.pravatar.cc/40?img=33'],
+    membersOnly:false,
+  },
+];
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   MEET — PEOPLE PROFILES
+   ───────────────────────────────────────────────────────────────────────────── */
+const meetProfiles = [
+  {
+    id:1, name:'Alex Chen', age:29, location:'Brooklyn, NY', online:true,
+    avatar:'https://i.pravatar.cc/120?img=33',
+    bio:'Product manager, weekend climber. Looking for partners for Red Rocks and anything in the Northeast.',
+    activities:['Climbing','Hiking','Cycling'],
+    level:'Intermediate',
+    upcomingTrip:'Red Rocks, NV — March 2026',
+    region:'nyc', membersOnly:false,
+  },
+  {
+    id:2, name:'Priya Sharma', age:31, location:'Manhattan, NY', online:true,
+    avatar:'https://i.pravatar.cc/120?img=5',
+    bio:'Attorney by week, trail runner & kayaker by weekend. Solo female traveller looking for a solid crew.',
+    activities:['Trail Running','Kayaking','Trekking'],
+    level:'Intermediate',
+    upcomingTrip:'Grand Canyon R2R — October',
+    region:'nyc', membersOnly:false,
+  },
+  {
+    id:3, name:'Marcus Webb', age:35, location:'Denver, CO', online:false,
+    avatar:'https://i.pravatar.cc/120?img=14',
+    bio:'Ski bum in winter, bikepack obsessive in summer. Looking for partners for the full Colorado Trail.',
+    activities:['Skiing','Bikepacking','Camping'],
+    level:'Advanced',
+    upcomingTrip:'Colorado Rockies Bikepacking — Sep',
+    region:'colorado', membersOnly:false,
+  },
+  {
+    id:4, name:'Sara Lindqvist', age:27, location:'Queens, NY', online:true,
+    avatar:'https://i.pravatar.cc/120?img=47',
+    bio:'Nurse, ocean swimmer, all-weather human. I run the Rockaway dawn swim every Sunday. Come.',
+    activities:['Cold Swimming','Yoga','Hiking'],
+    level:'Beginner-friendly',
+    upcomingTrip:'Rockaway Dawn Swim — Every Sunday',
+    region:'nyc', membersOnly:false,
+  },
+  {
+    id:5, name:'Tom Brooks', age:33, location:'Seattle, WA', online:false,
+    avatar:'https://i.pravatar.cc/120?img=59',
+    bio:'Marine biologist, sea kayak addict, terrible cook. Looking for Puget Sound crew November.',
+    activities:['Sea Kayaking','Diving','Wildlife'],
+    level:'Intermediate',
+    upcomingTrip:'Puget Sound Kayaking — November',
+    region:'northwest', membersOnly:false,
+  },
+  {
+    id:6, name:'Elena Vasquez', age:38, location:'Bronx, NY', online:true,
+    avatar:'https://i.pravatar.cc/120?img=9',
+    bio:'Botanist at NYU. Foraging nerd. I know what is edible in every NYC park. Member since day one.',
+    activities:['Foraging','Hiking','Photography'],
+    level:'Expert',
+    upcomingTrip:'Members Foraging Walk — Van Cortlandt',
+    region:'nyc', membersOnly:true,
+  },
+  {
+    id:7, name:'Jess Torres', age:25, location:'Brooklyn, NY', online:true,
+    avatar:'https://i.pravatar.cc/120?img=31',
+    bio:'Parkour athlete and movement coach. I teach Saturday mornings in Tompkins Square. Open to all levels.',
+    activities:['Parkour','Cycling','Running'],
+    level:'Expert / Coaches beginners',
+    upcomingTrip:'Parkour Lab — Tompkins Sq, Saturdays',
+    region:'nyc', membersOnly:true,
+  },
+  {
+    id:8, name:'Nate Kim', age:30, location:'Austin, TX', online:false,
+    avatar:'https://i.pravatar.cc/120?img=52',
+    bio:'Ex-Army, now trail runner. Planning a Grand Canyon traverse and a winter trip to Patagonia in 2027.',
+    activities:['Trail Running','Trekking','Wild Camping'],
+    level:'Advanced',
+    upcomingTrip:'Grand Canyon R2R — October',
+    region:'southwest', membersOnly:false,
+  },
+];
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   PAGE ROUTING
+   ───────────────────────────────────────────────────────────────────────────── */
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.getElementById('page-' + name).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const tabBtn = document.querySelector(`[data-tab="${name}"]`);
+  if (tabBtn) tabBtn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   RENDERING — EXPLORE CARDS
+   ───────────────────────────────────────────────────────────────────────────── */
+function diffDots(level) {
+  let h = '';
+  for (let i = 1; i <= 5; i++) h += `<div class="diff-dot${i<=level?' filled':''}"></div>`;
+  return h;
+}
+
+function renderCards(list) {
+  const grid = document.getElementById('cards-grid');
+  if (!grid) return;
+  if (list.length === 0) {
+    grid.innerHTML = '<p style="color:var(--mid);grid-column:1/-1;text-align:center;padding:40px">No experiences found. Try a different category.</p>';
+    return;
+  }
+  grid.innerHTML = list.map(a => {
+    const lock = a.membersOnly ? `
+      <div class="members-only-badge">
+        <div class="lock-chip">🔒 Members only</div>
+      </div>` : '';
+    const diffOrVibe = a.isCity
+      ? `<div class="city-vibe-tag">${a.cityVibe}</div>`
+      : `<div class="diff-row">${diffDots(a.difficulty)}</div>`;
+    const priceDisplay = a.membersOnly
+      ? `<div class="price-num" style="color:var(--gold)">Member</div><div class="price-unit">exclusive</div>`
+      : `<div class="price-num">$${a.price}</div><div class="price-unit">/ day · per person</div>`;
+    return `
+      <div class="card" onclick="openModal(${a.id})">
+        <div class="card-img">
+          <img src="${a.img}" alt="${a.title}" loading="lazy" />
+          <div class="card-badge ${a.badgeClass}">${a.badge}</div>
+          <button class="card-fav" onclick="event.stopPropagation();this.textContent=this.textContent==='♡'?'♥':'♡'">♡</button>
+          <div class="card-rating">★ ${a.rating} (${a.reviews})</div>
+          ${diffOrVibe}
+          ${lock}
+        </div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span>📍 ${a.location}</span> · <span>${a.duration < 2 ? 'Day / Evening' : a.duration + ' days'}</span>
+          </div>
+          <div class="card-title">${a.title}</div>
+          <div class="card-tags">${a.tags.map(t=>`<span class="tag${a.isCity?' tag-city':''}">${t}</span>`).join('')}</div>
+          <div class="card-footer">
+            <div class="host-row">
+              <img class="host-avatar" src="${a.hostAvatar}" alt="${a.hostName}" />
+              <div class="host-name"><strong>${a.hostName}</strong>Local host</div>
+            </div>
+            <div class="card-price">${priceDisplay}</div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function filterCategory(el, cat) {
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderCards(cat === 'all' ? adventures : adventures.filter(a => a.category === cat));
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   RENDERING — MEET GROUPS
+   ───────────────────────────────────────────────────────────────────────────── */
+function renderGroups(list) {
+  const grid = document.getElementById('groups-grid');
+  if (!grid) return;
+  grid.innerHTML = list.map(g => {
+    const avatars = g.members.map(u=>`<img src="${u}" alt="member" />`).join('');
+    const isLocked = g.membersOnly;
+    const btnText = isLocked ? '🔒 Members only' : `Join group (${g.spotsLeft} spots left)`;
+    const btnClass = isLocked ? 'group-join-btn members-lock' : 'group-join-btn';
+    const typeColor = g.membersOnly ? 'color:var(--gold)' : '';
+    return `
+      <div class="group-card">
+        <div class="group-img">
+          <img src="${g.img}" alt="${g.title}" loading="lazy" />
+          <div class="group-spots">${g.spotsLeft} spots left</div>
+        </div>
+        <div class="group-body">
+          <div class="group-type" style="${typeColor}">${g.type}</div>
+          <div class="group-title">${g.title}</div>
+          <div class="group-meta">📍 ${g.location} &nbsp;·&nbsp; 🗓 ${g.date}</div>
+          <div class="group-members">
+            <div class="member-stack">${avatars}</div>
+            <span class="group-count">${g.totalSpots - g.spotsLeft} joined · ${g.spotsLeft} open</span>
+          </div>
+          <div class="group-vibe">"${g.vibe}"</div>
+          <button class="${btnClass}" onclick="${isLocked ? "showPage('membership')" : "alert('Join flow! Shows who else is in the group, then booking.')"}">${btnText}</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function filterMeet(btn, region) {
+  document.querySelectorAll('.meet-filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const filteredGroups = region === 'all' ? meetGroups : meetGroups.filter(g => g.region === region);
+  const filteredProfiles = region === 'all' ? meetProfiles : meetProfiles.filter(p => p.region === region);
+  renderGroups(filteredGroups);
+  renderProfiles(filteredProfiles);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   RENDERING — MEET PROFILES
+   ───────────────────────────────────────────────────────────────────────────── */
+function renderProfiles(list) {
+  const grid = document.getElementById('profiles-grid');
+  if (!grid) return;
+  grid.innerHTML = list.map(p => {
+    const onlineDot = p.online ? '<span class="online-dot"></span>' : '';
+    const isLocked = p.membersOnly;
+    const btnText = isLocked ? '🔒 Members only' : 'Message ' + p.name.split(' ')[0];
+    const btnClass = 'profile-msg-btn' + (isLocked ? ' locked' : '');
+    return `
+      <div class="profile-card">
+        <div class="profile-top">
+          <img class="profile-avatar" src="${p.avatar}" alt="${p.name}" />
+          <div>
+            <div class="profile-name">${p.name}${onlineDot}</div>
+            <div class="profile-loc">📍 ${p.location}</div>
+          </div>
+        </div>
+        <p class="profile-bio">${p.bio}</p>
+        <div class="profile-activities">${p.activities.map(a=>`<span class="act-tag">${a}</span>`).join('')}</div>
+        <div class="profile-trip">🗓 ${p.upcomingTrip}<span>${p.level}</span></div>
+        <button class="${btnClass}" onclick="${isLocked ? "showPage('membership')" : "alert('Messaging flow — member feature!')"}">${btnText}</button>
+      </div>`;
+  }).join('');
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   MODAL
+   ───────────────────────────────────────────────────────────────────────────── */
+let currentAdventure = null;
+
+function openModal(id) {
+  const a = adventures.find(x => x.id === id);
+  if (!a) return;
+  currentAdventure = a;
+  document.getElementById('modal-img').src = a.img;
+  const badge = document.getElementById('modal-badge');
+  badge.textContent = a.badge;
+  badge.className = `card-badge ${a.badgeClass}`;
+  document.getElementById('modal-title').textContent = a.title;
+  document.getElementById('modal-meta').innerHTML = `
+    <span>📍 ${a.location}</span>
+    <span>🗓 ${a.duration < 2 ? 'Day / Evening' : a.duration + ' days'}</span>
+    <span>★ ${a.rating} (${a.reviews} reviews)</span>
+    <span>👥 Small group · ${a.difficulty < 2 ? 'Any level' : 'See description'}</span>`;
+  document.getElementById('modal-desc').textContent = a.desc;
+  document.getElementById('modal-includes').innerHTML = a.includes.map(i=>`<div class="include-item">${i}</div>`).join('');
+
+  if (a.membersOnly) {
+    document.getElementById('modal-price').innerHTML = `Members-only experience <span style="font-size:13px;font-weight:400;color:var(--mid)">— included with membership</span>`;
+    document.getElementById('modal-days').textContent = a.duration < 2 ? '~4 hours' : `${a.duration} days`;
+    document.getElementById('modal-subtotal').textContent = 'Included';
+    document.getElementById('modal-fee').textContent = '—';
+    document.getElementById('modal-total').textContent = 'Member';
+    const btn = document.getElementById('modal-book-btn');
+    btn.textContent = 'Join as Member to book';
+    btn.className = 'book-btn member-lock';
+  } else {
+    const total = a.price * (a.duration < 2 ? 1 : a.duration);
+    const fee = Math.round(total * 0.08);
+    document.getElementById('modal-price').innerHTML = `$${a.price} <span>/ day per person</span>`;
+    document.getElementById('modal-days').textContent = a.duration < 2 ? '1 session' : `${a.duration} days`;
+    document.getElementById('modal-subtotal').textContent = `$${total}`;
+    document.getElementById('modal-fee').textContent = `$${fee}`;
+    document.getElementById('modal-total').textContent = `$${total + fee}`;
+    const btn = document.getElementById('modal-book-btn');
+    btn.textContent = 'Request to book';
+    btn.className = 'book-btn';
+  }
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function handleBooking() {
+  if (currentAdventure && currentAdventure.membersOnly) {
+    closeModalBtn();
+    showPage('membership');
+  } else {
+    alert('Booking flow! In production this opens a checkout with host messaging.');
+  }
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModalBtn();
+}
+function closeModalBtn() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   INIT
+   ───────────────────────────────────────────────────────────────────────────── */
+renderCards(adventures);
+renderGroups(meetGroups);
+renderProfiles(meetProfiles);
+
+</script>
+</body>
+</html>
